@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yamaha STY to Jamin KST</title>
+  <link rel="icon" href="/sty2loops/favicon.png">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    .card { border: 1px solid #ddd; padding: 1.2rem; border-radius: 8px; margin-bottom: 1rem; background: #fafafa; }
+    label { display: block; margin: .4rem 0; }
+    #channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .3rem; }
+    button, select { padding: .5rem; font-size: 1rem; }
+    button { cursor: pointer; border: 0; border-radius: 5px; background: #005fb8; color: white; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+    #status { white-space: pre-wrap; }
+  </style>
+  <script type="importmap">
+    { "imports": { "spessasynth_core": "/spessasynth/spessasynth_core.js" } }
+  </script>
+</head>
+<body>
+  <h1>Yamaha STY to Jamin KST</h1>
+  <p>Convert a Yamaha MIDI style to a MIDI-only Jamin style. Files stay in your browser.</p>
+  <p>Conversion is a GM approximation for 4/4 styles. Yamaha-specific voices and per-section CASM rules may sound different; rhythm and bass channels share their respective output channels.</p>
+  <div class="card">
+    <label for="sf2"><strong>1. General MIDI SoundFont (.sf2), for preview</strong></label>
+    <input id="sf2" type="file" accept=".sf2">
+    <p>Jamin uses its own installed SoundFont; this file is not included in the ZIP.</p>
+  </div>
+  <div class="card">
+    <label for="sty"><strong>2. Yamaha style (.sty or .prs)</strong></label>
+    <input id="sty" type="file" accept=".sty,.prs">
+  </div>
+  <div class="card">
+    <strong>3. Channels to include</strong>
+    <p>Uncheck unwanted channels. Filtering applies to both preview and export.</p>
+    <div id="channels">Select a style to see its active channels.</div>
+  </div>
+  <div class="card">
+    <label for="section"><strong>4. Preview a section</strong></label>
+    <div class="actions">
+      <select id="section" disabled></select>
+      <button id="play" disabled>Play preview</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+  </div>
+  <div class="card">
+    <button id="download" disabled>Create and download ZIP</button>
+    <p id="status" role="status" aria-live="polite">Select a SoundFont and a style.</p>
+  </div>
+  <script src="/js/jszip.min.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
