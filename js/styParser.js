@@ -3,10 +3,21 @@ export function parseYamahaSty(arrayBuffer) {
   const bytes = new Uint8Array(arrayBuffer);
   const decoder = new TextDecoder("ascii");
 
+  if (bytes.length < 14 || decoder.decode(bytes.subarray(0, 4)) !== "MThd") {
+    throw new Error("The selected file is not a Yamaha MIDI style.");
+  }
   const mthdLen = view.getUint32(4, false);
-  const mtrkOffset = 8 + mthdLen;
-  const mtrkLen = view.getUint32(mtrkOffset + 4, false);
-  const midiEnd = mtrkOffset + 8 + mtrkLen;
+  if (mthdLen < 6 || 8 + mthdLen > bytes.length) throw new Error("Invalid MIDI header.");
+  const trackCount = view.getUint16(10, false);
+  let midiEnd = 8 + mthdLen;
+  for (let i = 0; i < trackCount; i++) {
+    if (midiEnd + 8 > bytes.length || decoder.decode(bytes.subarray(midiEnd, midiEnd + 4)) !== "MTrk") {
+      throw new Error("Missing MIDI track in style.");
+    }
+    const length = view.getUint32(midiEnd + 4, false);
+    midiEnd += 8 + length;
+    if (midiEnd > bytes.length) throw new Error("Truncated MIDI track in style.");
+  }
 
   const standardMidiBuffer = arrayBuffer.slice(0, midiEnd);
 
@@ -23,6 +34,7 @@ export function parseYamahaSty(arrayBuffer) {
     const tag = decoder.decode(bytes.subarray(offset, offset + 4));
     const len = view.getUint32(offset + 4, false);
     const chunkEnd = offset + 8 + len;
+    if (chunkEnd > bytes.length) throw new Error(`Truncated ${tag} chunk in style.`);
 
     if (tag === "CASM") {
       parseCasmChunk(bytes.subarray(offset + 8, chunkEnd), channelRules);

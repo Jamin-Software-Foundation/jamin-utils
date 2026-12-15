@@ -6,6 +6,31 @@ Powered by [`spessasynth_core`](https://github.com) and [`JSZip`](https://github
 
 ---
 
+## Yamaha STY to Jamin MIDI KST
+
+Open `/sty2kst/` on the same local server to convert one `.sty` or `.prs` into a
+MIDI-only Jamin style. Select a General MIDI `.sf2` and a style, uncheck unwanted
+source channels, and select a section to preview before downloading. The ZIP
+contains `USER_STYLE/Yamaha/<style name>.KST`; import the ZIP in Jamin. The
+SoundFont is used only for preview and is not included: Jamin must have its own
+SoundFont installed.
+
+The converter maps Yamaha section markers to Jamin parts, uses the style's
+first tempo and channel routing, and normalizes melodic notes to C using the
+available CASM source-root information. Jamin plays these as major patterns
+and derives other chord qualities itself. This is a GM approximation, not a
+full Yamaha XG/CASM emulation: Yamaha-specific voices, articulations,
+per-section CASM rules, and mid-section program changes may sound different.
+Rhythm channels share GM drum channel 10, and bass channels share Jamin's bass
+channel 5, so their instruments/controllers can affect each other. Only 4/4
+styles are supported; short sections are padded to whole bars. Unsupported or
+ambiguous section layouts are reported rather than silently exported.
+
+Run the converter tests with
+`node --loader ./test/module-loader.mjs --test test/sty2kst.test.mjs`.
+
+---
+
 ## Features
 
 - **100% Client-Side Batch Processing:** Select an `.sf2` SoundFont and multiple Yamaha `.sty` / `.prs` files to convert entire style libraries in one pass.
